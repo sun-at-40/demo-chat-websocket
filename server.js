@@ -24,13 +24,20 @@ wss.on('connection',(socket)=>{
 
     //listen for new messages
     socket.on('message', (msg)=>{
-        const data=JSON.parse(msg);
+        const raw= msg.toString();
+        let data;
+        try {
+            data= JSON.parse(raw);
+        } catch (error) {
+            data={name: 'unknown', text: raw}            
+        }
         console.log(`Received message: ${data.text}. from ${data.name}`);
 
         //Broadcast the message to all clients.
+        const payload=JSON.stringify(data);
         wss.clients.forEach((client)=>{
             if(client.readyState===WebSocket.OPEN){
-                client.send(msg.toString());
+                client.send(payload);
             }
         })
     })

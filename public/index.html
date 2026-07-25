@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat application</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+<div class="w-1/2 h-screen m-auto p-6 ">
+    <h3 class="text-blue-500 text-2xl">Chat application</h3>
+    <div class="flex flex-row w-full items-center justify-center">
+        <div class="basis-1/4 text-gray-700">Your Name:</div>
+        <div class="basis-3/4">
+            <input type='text' id='uname' class="p-2 w-full rounded-md border border-gray-400" placeholder="Enter your name..."/></div>
+    </div>
+    <div id="chatbox" class="w-full h-1/2 m-auto bg-Gray-100 border border-cyan-500">
+
+    </div>
+    <div class="flex flex-row w-full bg-gradient-to-r from-yellow-100 to-cyan-100 p-4 gap-4 items-center justify-center">
+        <div class="basis-3/4">
+            <input type="text" id="msgBox" class="w-full p-2 border border-gray-300 rounded " placeholder="Type your message...">
+        </div>
+        <div class="basis-1/4">
+            <button id="send" onclick="sendMessage()" class="bg-gradient-to-r from-purple-500 to-orange-500 h-auto border-cyan-500 text-white px-6 py-2 w-full rounded-xl "> Send...</button>
+        </div>
+    </div>
+</div>    
+<script >
+    //connect to the NodeJs WebSocket
+    const socket= new WebSocket('ws://localhost:3000');
+    const chatBox= document.getElementById('chatbox');
+    const msgInput= document.getElementById('msgBox');
+
+    //Handle message income
+    socket.onmessage=(event)=>{
+        const msgElement= document.createElement('div');
+        let messageText=event.data;
+        try {
+            const parsed=JSON.parse(event.data);
+            if(parsed && typeof parsed==="object"){
+                messageText= `${parsed.name}: ${parsed.text}`;
+            }
+        } catch (error) {
+            messageText=event.data;            
+        }
+        msgElement.textContent=messageText;
+        chatBox.appendChild(msgElement);
+        chatBox.scrollTop=chatBox.scrollHeight;
+    }
+    //send message
+    function sendMessage(){
+        const text=msgInput.value.trim();
+        const uname=document.getElementById('uname').value.trim();
+        const data={
+            name: uname ? uname : 'unknown',
+            text
+        };
+        if(text){
+            socket.send(JSON.stringify(data));
+            msgInput.value='';
+        }
+    }
+</script>
+</body>
+</html>
